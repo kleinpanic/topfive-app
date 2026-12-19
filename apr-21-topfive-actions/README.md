@@ -21,23 +21,26 @@ This fork includes the following four required modifications:
 
 1. **Team names added to README** — Collin Schaufele and William Martin (this file)
 2. **Prior CI/CD experience file** — See `EXPERIENCE.md` for full details on our background with CI/CD, GitHub Actions, Python packaging, and GPU cluster infrastructure
-3. **GitHub Actions CI workflow** — See `.github/workflows/ci.yml` — runs pytest and Flask smoke test on every push and PR
-4. **Unit tests** — See `tests/test_app.py` — 13 test cases covering routes, form validation, and submission display (AI-assisted: Claude helped structure test patterns)
+3. **GitHub Actions CI workflow** — originally `.github/workflows/ci.yml` in this folder; it now lives at the repository root (`../.github/workflows/ci.yml`), where GitHub actually runs it. It runs ruff, pytest and a Flask smoke test on every push and PR
+4. **Unit tests** — See `tests/test_app.py` — 14 test cases covering routes, form validation, and submission display (AI-assisted: Claude helped structure test patterns)
 
 Additional improvements:
 - **UI refresh** — Modernized `templates/index.html` with a clean card-based design, gradient header, responsive layout, and visual polish (AI-assisted)
 
 ## Run Program
 
-To run the project locally, please use the following commands in your terminal (requires Python installation):
+To run the project locally, please use the following commands in your terminal (requires Python 3.10+):
 
 * pip install -r requirements.txt
 * python app.py
-* Open browser and visit http://127.0.0.1:5000/ (or designated link provided)
+* Open browser and visit http://127.0.0.1:5000/
+* For Flask's debugger and auto-reload, run `FLASK_DEBUG=1 python app.py` instead (local use only)
+
+Submissions are kept in memory and are lost when the server stops.
 
 ## Run Tests
 
 To run the automated test suite:
 
-* pip install pytest --quiet
+* pip install -r requirements.txt (includes pytest)
 * pytest tests/ -v

@@ -1,0 +1,5 @@
+target-version = "py310"
+
+[lint]
+# pyflakes, pycodestyle errors, import order, bugbear, pyupgrade
+select = ["E", "F", "I", "B", "UP"]
