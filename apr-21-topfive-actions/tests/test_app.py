@@ -1,14 +1,24 @@
 # AI usage: Claude (Anthropic) assisted with test structure and Flask testing patterns.
 # Generated with AI assistance for CS3704.
 
-import pytest
-import sys
 import os
+import sys
+
+import pytest
 
 # Add parent directory to path so app.py can be imported
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from app import app
+import app as app_module  # noqa: E402
+from app import app  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def clear_submissions():
+    """Each test starts with an empty in-memory submission list."""
+    app_module.submissions.clear()
+    yield
+    app_module.submissions.clear()
 
 
 @pytest.fixture
@@ -77,7 +87,7 @@ class TestPostSubmission:
         assert b"Movies" in response.data
         assert b"The Godfather" in response.data
 
-    def test_post_with_missing_category_returns_400(self, client, sample_form_data):
+    def test_post_with_missing_category_not_stored(self, client, sample_form_data):
         """POST with empty category should not store submission."""
         data = sample_form_data.copy()
         data["category"] = ""
@@ -85,22 +95,28 @@ class TestPostSubmission:
         # Flask silently skips invalid submissions — category is checked server-side
         # Empty category means no submission appended
         assert response.status_code == 200
+        assert app_module.submissions == []
 
-    def test_post_with_missing_item_returns_400(self, client, sample_form_data):
+    def test_post_with_missing_item_not_stored(self, client, sample_form_data):
         """POST with a missing item should not store a complete submission."""
         data = sample_form_data.copy()
         data["item3"] = ""  # Leave item3 empty
         response = client.post("/", data=data, follow_redirects=True)
         assert response.status_code == 200
         # Should not contain the submission since validation requires all items
+        assert app_module.submissions == []
+        assert b"The Godfather" not in response.data
 
-    def test_post_with_whitespace_only_category_rejected(self, client, sample_form_data):
+    def test_post_with_whitespace_only_category_rejected(
+        self, client, sample_form_data
+    ):
         """POST with whitespace-only category should be rejected by strip()."""
         data = sample_form_data.copy()
         data["category"] = "   "
         response = client.post("/", data=data, follow_redirects=True)
         assert response.status_code == 200
         # Whitespace-only fails the `if category` check after strip()
+        assert app_module.submissions == []
 
 
 class TestSubmissionDisplay:
@@ -118,17 +134,31 @@ class TestSubmissionDisplay:
 
     def test_multiple_categories_display_separately(self, client):
         """Posting multiple categories should show both in the table."""
-        client.post("/", data={
-            "category": "Movies",
-            "item1": "Film A", "item2": "Film B", "item3": "Film C",
-            "item4": "Film D", "item5": "Film E",
-        }, follow_redirects=True)
+        client.post(
+            "/",
+            data={
+                "category": "Movies",
+                "item1": "Film A",
+                "item2": "Film B",
+                "item3": "Film C",
+                "item4": "Film D",
+                "item5": "Film E",
+            },
+            follow_redirects=True,
+        )
 
-        client.post("/", data={
-            "category": "Songs",
-            "item1": "Song A", "item2": "Song B", "item3": "Song C",
-            "item4": "Song D", "item5": "Song E",
-        }, follow_redirects=True)
+        client.post(
+            "/",
+            data={
+                "category": "Songs",
+                "item1": "Song A",
+                "item2": "Song B",
+                "item3": "Song C",
+                "item4": "Song D",
+                "item5": "Song E",
+            },
+            follow_redirects=True,
+        )
 
         response = client.get("/")
         assert b"Movies" in response.data
@@ -142,9 +172,13 @@ class TestInputValidation:
         """Submitting completely empty form should not crash."""
         response = client.post("/", data={}, follow_redirects=True)
         assert response.status_code == 200
+        assert app_module.submissions == []
 
     def test_partial_form_data_ignored(self, client):
         """Submitting form with only some fields should not store partial data."""
-        response = client.post("/", data={"category": "Test", "item1": "Only One"}, follow_redirects=True)
+        response = client.post(
+            "/", data={"category": "Test", "item1": "Only One"}, follow_redirects=True
+        )
         assert response.status_code == 200
         # The `all(items)` check fails, so nothing is appended
+        assert app_module.submissions == []

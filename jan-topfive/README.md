@@ -24,7 +24,7 @@ The goal was to demonstrate how AI assistants can rapidly generate functional so
 
 ## Live Demo
 
-**https://kleinpanic.github.io/topfive-app/**
+This page was published with GitHub Pages at https://kleinpanic.github.io/topfive-app/ while `index.html` sat at the repository root. It now lives in `jan-topfive/`; to try it, open `jan-topfive/index.html` directly in a browser.
 
 ## Tech Stack
 

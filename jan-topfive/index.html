@@ -48,7 +48,16 @@
             if (!category || items.some(item => !item)) { alert("Fill out the category and all 5 items!"); return; }
             const post = document.createElement('div');
             post.className = 'post';
-            post.innerHTML = `<h3>Top 5: ${category}</h3><ol>${items.map(i => `<li>${i}</li>`).join('')}</ol>`;
+            // Build with textContent so typed text is shown as text, never parsed as HTML
+            const title = document.createElement('h3');
+            title.textContent = 'Top 5: ' + category;
+            const list = document.createElement('ol');
+            items.forEach(item => {
+                const li = document.createElement('li');
+                li.textContent = item;
+                list.appendChild(li);
+            });
+            post.append(title, list);
             const feed = document.getElementById('feed');
             const empty = feed.querySelector('.empty-state');
             if (empty) empty.remove();
